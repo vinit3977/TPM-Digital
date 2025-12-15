@@ -1,4 +1,5 @@
 'use client';
+import React from 'react';
 import {
   Card,
   CardContent,
@@ -32,6 +33,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import type { ConsignmentNote } from '@/lib/types';
 
 const getStatusBadgeVariant = (
   status: 'Delivered' | 'In-Transit' | 'Pending' | 'Cancelled'
@@ -49,13 +51,38 @@ const getStatusBadgeVariant = (
 };
 
 export default function ConsignmentsPage() {
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [statusFilter, setStatusFilter] = React.useState('all');
+
+  const filteredConsignments = recentConsignments.filter((consignment) => {
+    const term = searchTerm.toLowerCase();
+    const matchesTerm =
+      consignment.noteNumber.toLowerCase().includes(term) ||
+      consignment.consignorName.toLowerCase().includes(term) ||
+      consignment.consigneeName.toLowerCase().includes(term) ||
+      consignment.vehicleNumber.toLowerCase().includes(term);
+
+    const matchesStatus =
+      statusFilter === 'all' || consignment.status.toLowerCase() === statusFilter;
+
+    return matchesTerm && matchesStatus;
+  });
+
   return (
     <Card>
       <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <CardTitle>Consignment Notes</CardTitle>
         <div className="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
-          <Input placeholder="Filter by vehicle, party..." className="w-full md:w-64" />
-          <Select>
+          <Input
+            placeholder="Filter by vehicle, party..."
+            className="w-full md:w-64"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <Select
+            value={statusFilter}
+            onValueChange={setStatusFilter}
+          >
             <SelectTrigger className="w-full md:w-[180px]">
               <SelectValue placeholder="Filter by Status" />
             </SelectTrigger>
@@ -89,7 +116,7 @@ export default function ConsignmentsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {recentConsignments.map((consignment) => (
+            {filteredConsignments.map((consignment) => (
               <TableRow key={consignment.id}>
                 <TableCell className="font-medium">
                   {consignment.noteNumber}
