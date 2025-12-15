@@ -4,6 +4,7 @@ import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar'
 import AppSidebar from '@/components/AppSidebar';
 import AppHeader from '@/components/AppHeader';
 import { Toaster } from '@/components/ui/toaster';
+import { SearchProvider } from '@/hooks/use-search';
 
 export const metadata: Metadata = {
   title: 'TPM Digital',
@@ -26,15 +27,17 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased h-full">
-        <SidebarProvider>
-          <Sidebar>
-            <AppSidebar />
-          </Sidebar>
-          <SidebarInset>
-            <AppHeader />
-            <main className="p-4 lg:p-6">{children}</main>
-          </SidebarInset>
-        </SidebarProvider>
+        <SearchProvider>
+          <SidebarProvider>
+            <Sidebar>
+              <AppSidebar />
+            </Sidebar>
+            <SidebarInset>
+              <AppHeader />
+              <main className="p-4 lg:p-6">{children}</main>
+            </SidebarInset>
+          </SidebarProvider>
+        </SearchProvider>
         <Toaster />
       </body>
     </html>

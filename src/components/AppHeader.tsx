@@ -17,10 +17,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Search, User, LogOut, Settings } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useSearch } from '@/hooks/use-search';
 
 export default function AppHeader() {
   const { isMobile } = useSidebar();
   const pathname = usePathname();
+  const { searchTerm, setSearchTerm } = useSearch();
 
   const getPageTitle = () => {
     if (pathname === '/') return 'Dashboard';
@@ -41,6 +43,8 @@ export default function AppHeader() {
             <Input
               placeholder="Search truck, party, invoice..."
               className="pl-10 w-64 lg:w-96"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           <DropdownMenu>

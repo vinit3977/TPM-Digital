@@ -1,3 +1,4 @@
+'use client';
 import {
   Card,
   CardContent,
@@ -22,6 +23,7 @@ import {
   Users,
 } from 'lucide-react';
 import { recentConsignments } from '@/lib/data';
+import { useSearch } from '@/hooks/use-search';
 
 const stats = [
   {
@@ -70,6 +72,22 @@ const getStatusBadgeVariant = (
 };
 
 export default function Dashboard() {
+  const { searchTerm } = useSearch();
+
+  const filteredConsignments = recentConsignments.filter(
+    (consignment) =>
+      consignment.consigneeName
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase()) ||
+      consignment.consignorName
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase()) ||
+      consignment.vehicleNumber
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase()) ||
+      consignment.noteNumber.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -120,7 +138,7 @@ export default function Dashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {recentConsignments.map((consignment) => (
+              {filteredConsignments.map((consignment) => (
                 <TableRow key={consignment.id}>
                   <TableCell className="font-medium">
                     {consignment.noteNumber}
