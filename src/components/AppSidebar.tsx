@@ -49,13 +49,16 @@ export default function AppSidebar() {
         <SidebarMenu className="p-2">
           {menuItems.map((item) => (
             <SidebarMenuItem key={item.label}>
-              <Link href={item.href} legacyBehavior passHref>
+              <Link href={item.href}>
                 <SidebarMenuButton
                   isActive={isActive(item.href)}
                   tooltip={item.label}
+                  asChild
                 >
-                  {item.icon}
-                  <span>{item.label}</span>
+                  <div>
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </div>
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -66,24 +69,30 @@ export default function AppSidebar() {
       <SidebarFooter className="p-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <Link href="/settings" legacyBehavior passHref>
+            <Link href="/settings">
               <SidebarMenuButton
                 isActive={isActive('/settings')}
                 tooltip="Settings"
+                 asChild
               >
-                <Settings />
-                <span>Settings</span>
+                <div>
+                  <Settings />
+                  <span>Settings</span>
+                </div>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-             <Link href="/help" legacyBehavior passHref>
+             <Link href="/help">
                 <SidebarMenuButton
                   isActive={isActive('/help')}
                   tooltip="Help & Support"
+                   asChild
                 >
-                  <HelpCircle />
-                  <span>Help & Support</span>
+                  <div>
+                    <HelpCircle />
+                    <span>Help & Support</span>
+                  </div>
                 </SidebarMenuButton>
               </Link>
           </SidebarMenuItem>
