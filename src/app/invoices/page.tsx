@@ -16,6 +16,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
+import Link from 'next/link';
 
 const invoices = [
   {
@@ -59,10 +60,12 @@ export default function InvoicesPage() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Invoices</CardTitle>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Generate Invoice
-        </Button>
+        <Link href="/invoices/new" passHref>
+          <Button>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Generate Invoice
+          </Button>
+        </Link>
       </CardHeader>
       <CardContent>
         <Table>

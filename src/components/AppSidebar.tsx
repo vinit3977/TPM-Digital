@@ -16,13 +16,14 @@ import {
   BarChart2,
   Settings,
   HelpCircle,
+  FilePlus,
 } from 'lucide-react';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: <LayoutGrid /> },
   { href: '/consignments', label: 'Consignments', icon: <Truck /> },
   { href: '/invoices', label: 'Invoices', icon: <FileText /> },
-  { href: '/register', label: 'Daily Register', icon: <FileText /> },
+  { href: '/register', label: 'Daily Register', icon: <FilePlus /> },
   { href: '/drivers', label: 'Driver Accounting', icon: <Users /> },
   { href: '/reports', label: 'Reports', icon: <BarChart2 /> },
 ];
