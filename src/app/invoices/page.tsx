@@ -1,3 +1,4 @@
+'use client';
 import {
   Card,
   CardContent,
@@ -21,21 +22,21 @@ const invoices = [
     invoiceNumber: 'INV-001',
     partyName: 'XYZ Fabricators',
     date: '2024-07-21',
-    amount: '18,290.00',
+    amount: 18290.00,
     status: 'Paid',
   },
   {
     invoiceNumber: 'INV-002',
     partyName: 'City Medicals',
     date: '2024-07-23',
-    amount: '27,140.00',
+    amount: 27140.00,
     status: 'Unpaid',
   },
   {
     invoiceNumber: 'INV-003',
     partyName: 'ABC Steel Corp',
     date: '2024-07-23',
-    amount: '14,160.00',
+    amount: 14160.00,
     status: 'Paid',
   },
 ];
@@ -82,7 +83,7 @@ export default function InvoicesPage() {
                 </TableCell>
                 <TableCell>{invoice.partyName}</TableCell>
                 <TableCell>{invoice.date}</TableCell>
-                <TableCell className="text-right">₹{invoice.amount}</TableCell>
+                <TableCell className="text-right">₹{invoice.amount.toLocaleString('en-IN')}</TableCell>
                 <TableCell className="text-center">
                   <Badge variant={getStatusBadgeVariant(invoice.status)}>
                     {invoice.status}

@@ -1,3 +1,4 @@
+'use client';
 import {
   Card,
   CardContent,
@@ -21,9 +22,9 @@ const registerData = [
     from: 'Pune',
     to: 'Mumbai',
     goods: 'Steel Beams',
-    freight: '15,000',
-    advance: '5,000',
-    balance: '10,000',
+    freight: 15000,
+    advance: 5000,
+    balance: 10000,
   },
   {
     date: '2024-07-22',
@@ -32,9 +33,9 @@ const registerData = [
     from: 'Bangalore',
     to: 'Chennai',
     goods: 'Medical Supplies',
-    freight: '22,000',
-    advance: '10,000',
-    balance: '12,000',
+    freight: 22000,
+    advance: 10000,
+    balance: 12000,
   },
   {
     date: '2024-07-22',
@@ -43,9 +44,9 @@ const registerData = [
     from: 'Noida',
     to: 'Gurgaon',
     goods: 'Laptops',
-    freight: '8,000',
-    advance: '2,000',
-    balance: '6,000',
+    freight: 8000,
+    advance: 2000,
+    balance: 6000,
   },
 ];
 
@@ -79,9 +80,9 @@ export default function DailyRegisterPage() {
                 <TableCell>{row.from}</TableCell>
                 <TableCell>{row.to}</TableCell>
                 <TableCell>{row.goods}</TableCell>
-                <TableCell className="text-right">₹{row.freight}</TableCell>
-                <TableCell className="text-right">₹{row.advance}</TableCell>
-                <TableCell className="text-right">₹{row.balance}</TableCell>
+                <TableCell className="text-right">₹{row.freight.toLocaleString('en-IN')}</TableCell>
+                <TableCell className="text-right">₹{row.advance.toLocaleString('en-IN')}</TableCell>
+                <TableCell className="text-right">₹{row.balance.toLocaleString('en-IN')}</TableCell>
               </TableRow>
             ))}
           </TableBody>
