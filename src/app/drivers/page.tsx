@@ -16,15 +16,26 @@ import {
 } from '@/components/ui/table';
 import { driverAccounts } from '@/lib/data';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+import { PlusCircle } from 'lucide-react';
+import Link from 'next/link';
 
 export default function DriverAccountingPage() {
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Driver Accounting</CardTitle>
-        <CardDescription>
-            Overview of freight, advances, and balances for each driver.
-        </CardDescription>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+            <CardTitle>Driver Accounting</CardTitle>
+            <CardDescription>
+                Overview of freight, advances, and balances for each driver.
+            </CardDescription>
+        </div>
+        <Link href="/drivers/new" passHref>
+            <Button>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                New Driver
+            </Button>
+        </Link>
       </CardHeader>
       <CardContent>
         <Table>

@@ -22,6 +22,14 @@ export type ConsignmentNote = {
   partyId: string;
 };
 
+export type Driver = {
+    id: string;
+    name: string;
+    phone: string;
+    licenseNumber: string;
+    vehicleNumber: string;
+}
+
 export type DriverAccount = {
   driverId: string;
   driverName: string;
