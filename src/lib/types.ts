@@ -28,6 +28,8 @@ export type Driver = {
     phone: string;
     licenseNumber: string;
     vehicleNumber: string;
+    aadharNumber: string;
+    photoUrl?: string;
 }
 
 export type DriverAccount = {

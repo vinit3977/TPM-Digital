@@ -11,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Save } from 'lucide-react';
+import { FileUp, Save } from 'lucide-react';
 import Link from 'next/link';
 import React, { useState } from 'react';
 import type { Driver } from '@/lib/types';
@@ -26,6 +26,7 @@ export default function NewDriverPage() {
     phone: '',
     licenseNumber: '',
     vehicleNumber: '',
+    aadharNumber: '',
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -52,24 +53,64 @@ export default function NewDriverPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Driver Name</Label>
-                <Input id="name" placeholder="e.g., Ramesh Kumar" value={driver.name} onChange={handleChange} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number</Label>
-                <Input id="phone" type="tel" placeholder="e.g., 9876543210" value={driver.phone} onChange={handleChange} />
-              </div>
-               <div className="space-y-2">
-                <Label htmlFor="licenseNumber">Driving License</Label>
-                <Input id="licenseNumber" placeholder="e.g., MH1420110012345" value={driver.licenseNumber} onChange={handleChange} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="vehicleNumber">Vehicle Number</Label>
-                <Input id="vehicleNumber" placeholder="e.g., MH12AB1234" value={driver.vehicleNumber} onChange={handleChange} />
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">Driver Name</Label>
+              <Input
+                id="name"
+                placeholder="e.g., Ramesh Kumar"
+                value={driver.name}
+                onChange={handleChange}
+              />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone Number</Label>
+              <Input
+                id="phone"
+                type="tel"
+                placeholder="e.g., 9876543210"
+                value={driver.phone}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="licenseNumber">Driving License</Label>
+              <Input
+                id="licenseNumber"
+                placeholder="e.g., MH1420110012345"
+                value={driver.licenseNumber}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="vehicleNumber">Vehicle Number</Label>
+              <Input
+                id="vehicleNumber"
+                placeholder="e.g., MH12AB1234"
+                value={driver.vehicleNumber}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="aadharNumber">Aadhar Card Number</Label>
+              <Input
+                id="aadharNumber"
+                placeholder="e.g., 1234 5678 9012"
+                value={driver.aadharNumber}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="photo-upload">Upload Photograph</Label>
+              <Button variant="outline" asChild className="w-full">
+                <label className="cursor-pointer">
+                  <FileUp className="mr-2 h-4 w-4" />
+                  Choose File
+                  <Input id="photo-upload" type="file" className="sr-only" />
+                </label>
+              </Button>
+            </div>
+          </div>
         </CardContent>
         <CardFooter className="flex justify-end gap-2">
           <Link href="/drivers" passHref>
