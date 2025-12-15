@@ -1,0 +1,77 @@
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { driverAccounts } from '@/lib/data';
+import { Progress } from '@/components/ui/progress';
+
+export default function DriverAccountingPage() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Driver Accounting</CardTitle>
+        <CardDescription>
+            Overview of freight, advances, and balances for each driver.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Driver</TableHead>
+              <TableHead>Vehicle #</TableHead>
+              <TableHead className="text-right">Total Freight</TableHead>
+              <TableHead className="text-right">Advance</TableHead>
+              <TableHead className="text-right">Commission</TableHead>
+              <TableHead className="text-right">Balance Payable</TableHead>
+              <TableHead className="text-right">Paid Amount</TableHead>
+              <TableHead>Payment Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {driverAccounts.map((account) => (
+              <TableRow key={account.driverId}>
+                <TableCell className="font-medium">{account.driverName}</TableCell>
+                <TableCell>{account.vehicleNumber}</TableCell>
+                <TableCell className="text-right">
+                  ₹{account.totalFreight.toLocaleString('en-IN')}
+                </TableCell>
+                <TableCell className="text-right">
+                  ₹{account.advance.toLocaleString('en-IN')}
+                </TableCell>
+                <TableCell className="text-right">
+                  ₹{account.commission.toLocaleString('en-IN')}
+                </TableCell>
+                <TableCell className="text-right text-red-600 font-semibold">
+                  ₹{account.balancePayable.toLocaleString('en-IN')}
+                </TableCell>
+                <TableCell className="text-right text-green-600 font-semibold">
+                  ₹{account.paidAmount.toLocaleString('en-IN')}
+                </TableCell>
+                <TableCell>
+                  <div className="flex flex-col gap-1">
+                    <Progress value={(account.paidAmount / account.balancePayable) * 100} className="h-2" />
+                    <span className="text-xs text-muted-foreground">
+                        {Math.round((account.paidAmount / account.balancePayable) * 100)}% paid
+                    </span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}
