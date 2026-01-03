@@ -14,13 +14,40 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { driverAccounts } from '@/lib/data';
+import { driverAccounts as initialDriverAccounts } from '@/lib/data';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import Link from 'next/link';
+import React from 'react';
+import type { DriverAccount } from '@/lib/types';
 
 export default function DriverAccountingPage() {
+  const [driverAccounts, setDriverAccounts] = React.useState<DriverAccount[]>(initialDriverAccounts);
+
+  React.useEffect(() => {
+    const newDriver = sessionStorage.getItem('newDriver');
+    if (newDriver) {
+      const driver = JSON.parse(newDriver);
+      // A full implementation would calculate these values.
+      // For now, we'll add the driver with some default accounting values.
+      const newAccount: DriverAccount = {
+        driverId: `d${Math.random()}`,
+        driverName: driver.name,
+        vehicleNumber: driver.vehicleNumber,
+        totalFreight: 0,
+        advance: 0,
+        commission: 0,
+        extraCharges: 0,
+        balancePayable: 0,
+        paidAmount: 0,
+      };
+      setDriverAccounts(prev => [...prev, newAccount]);
+      sessionStorage.removeItem('newDriver');
+    }
+  }, []);
+
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -73,9 +100,9 @@ export default function DriverAccountingPage() {
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-col gap-1">
-                    <Progress value={(account.paidAmount / account.balancePayable) * 100} className="h-2" />
+                    <Progress value={account.balancePayable > 0 ? (account.paidAmount / account.balancePayable) * 100 : 100} className="h-2" />
                     <span className="text-xs text-muted-foreground">
-                        {Math.round((account.paidAmount / account.balancePayable) * 100)}% paid
+                        {account.balancePayable > 0 ? Math.round((account.paidAmount / account.balancePayable) * 100) : 100}% paid
                     </span>
                   </div>
                 </TableCell>

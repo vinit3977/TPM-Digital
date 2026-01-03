@@ -36,8 +36,8 @@ export default function NewDriverPage() {
 
   const handleSave = () => {
     // In a real app, you'd save this to a database.
-    // For now, we'll just log it and show a toast.
-    console.log('Saving new driver:', driver);
+    // We'll use sessionStorage to pass the new driver to the list page.
+    sessionStorage.setItem('newDriver', JSON.stringify(driver));
     toast({
       title: 'Driver Created',
       description: `Driver ${driver.name} has been added.`,
