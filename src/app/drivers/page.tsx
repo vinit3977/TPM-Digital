@@ -100,7 +100,7 @@ export default function DriverAccountingPage() {
                   ₹{/* {account.advance.toLocaleString('en-IN')} */}0
                 </TableCell>
                 <TableCell className="text-right">
-                  ₹{/* {account.commission.toLocaleString('en-IN')} */}0
+                  -
                 </TableCell>
                 <TableCell className="text-right text-red-600 font-semibold">
                   ₹{/* {account.balancePayable.toLocaleString('en-IN')} */}0
