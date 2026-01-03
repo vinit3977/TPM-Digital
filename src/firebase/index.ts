@@ -1,3 +1,4 @@
+
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { getAuth, type Auth } from 'firebase/auth';
@@ -23,10 +24,9 @@ let firebaseInstances: FirebaseInstances | null = null;
  */
 export function initializeFirebase(): FirebaseInstances {
   if (typeof window === 'undefined') {
-    // On the server, we don't initialize Firebase.
-    // This is to prevent Firebase from trying to access browser-only APIs.
-    // You might need a different setup for server-side rendering with Firebase.
-    return firebaseInstances!;
+    // On the server, we return a placeholder object.
+    // The actual initialization will happen on the client.
+    return { app: null, db: null, auth: null } as unknown as FirebaseInstances;
   }
   if (firebaseInstances) {
     return firebaseInstances;
