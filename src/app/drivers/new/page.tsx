@@ -35,6 +35,8 @@ export default function NewDriverPage() {
   };
 
   const handleSave = () => {
+    // In a real app, you'd save this to a database.
+    // For now, we'll just log it and show a toast.
     console.log('Saving new driver:', driver);
     toast({
       title: 'Driver Created',
