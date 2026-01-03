@@ -1,4 +1,4 @@
-import type { ConsignmentNote, DriverAccount } from '@/lib/types';
+import type { ConsignmentNote, Driver, DriverAccount } from '@/lib/types';
 
 export const recentConsignments: ConsignmentNote[] = [
   {
@@ -91,7 +91,34 @@ export const recentConsignments: ConsignmentNote[] = [
   },
 ];
 
-export const driverAccounts: DriverAccount[] = [
+const initialDrivers: Driver[] = [
+    {
+        id: 'd1',
+        name: 'Ramesh Kumar',
+        phone: '9876543210',
+        licenseNumber: 'MH1420110012345',
+        vehicleNumber: 'MH12AB1234',
+        aadharNumber: '1234 5678 9012',
+    },
+    {
+        id: 'd2',
+        name: 'Suresh Singh',
+        phone: '9876543211',
+        licenseNumber: 'KA0320100012345',
+        vehicleNumber: 'KA05CD5678',
+        aadharNumber: '2345 6789 0123',
+    },
+    {
+        id: 'd3',
+        name: 'Anil Yadav',
+        phone: '9876543212',
+        licenseNumber: 'DL0420120012345',
+        vehicleNumber: 'DL08EF9012',
+        aadharNumber: '3456 7890 1234',
+    },
+];
+
+const initialDriverAccounts: DriverAccount[] = [
     {
         driverId: 'd1',
         driverName: 'Ramesh Kumar',
@@ -126,3 +153,48 @@ export const driverAccounts: DriverAccount[] = [
         paidAmount: 10000,
     },
 ];
+
+// In-memory store
+class DataStore {
+  private drivers: Driver[];
+  private driverAccounts: DriverAccount[];
+
+  constructor() {
+    this.drivers = [...initialDrivers];
+    this.driverAccounts = [...initialDriverAccounts];
+  }
+
+  getDrivers(): Driver[] {
+    return this.drivers;
+  }
+  
+  getDriverAccounts(): DriverAccount[] {
+      return this.driverAccounts;
+  }
+
+  addDriver(driver: Omit<Driver, 'id'>): Driver {
+    const newDriver: Driver = {
+      ...driver,
+      id: `d${Math.random()}`,
+    };
+    this.drivers.push(newDriver);
+    
+    // Also create a corresponding driver account
+    const newAccount: DriverAccount = {
+      driverId: newDriver.id,
+      driverName: newDriver.name,
+      vehicleNumber: newDriver.vehicleNumber,
+      totalFreight: 0,
+      advance: 0,
+      commission: 0,
+      extraCharges: 0,
+      balancePayable: 0,
+      paidAmount: 0,
+    };
+    this.driverAccounts.push(newAccount);
+
+    return newDriver;
+  }
+}
+
+export const dataStore = new DataStore();

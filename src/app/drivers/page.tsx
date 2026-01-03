@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { driverAccounts as initialDriverAccounts } from '@/lib/data';
+import { dataStore } from '@/lib/data';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
@@ -23,30 +23,8 @@ import React from 'react';
 import type { DriverAccount } from '@/lib/types';
 
 export default function DriverAccountingPage() {
-  const [driverAccounts, setDriverAccounts] = React.useState<DriverAccount[]>(initialDriverAccounts);
-
-  React.useEffect(() => {
-    const newDriver = sessionStorage.getItem('newDriver');
-    if (newDriver) {
-      const driver = JSON.parse(newDriver);
-      // A full implementation would calculate these values.
-      // For now, we'll add the driver with some default accounting values.
-      const newAccount: DriverAccount = {
-        driverId: `d${Math.random()}`,
-        driverName: driver.name,
-        vehicleNumber: driver.vehicleNumber,
-        totalFreight: 0,
-        advance: 0,
-        commission: 0,
-        extraCharges: 0,
-        balancePayable: 0,
-        paidAmount: 0,
-      };
-      setDriverAccounts(prev => [...prev, newAccount]);
-      sessionStorage.removeItem('newDriver');
-    }
-  }, []);
-
+  // We get the data directly from the store now.
+  const driverAccounts = dataStore.getDriverAccounts();
 
   return (
     <Card>

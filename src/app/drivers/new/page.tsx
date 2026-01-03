@@ -17,11 +17,12 @@ import React, { useState } from 'react';
 import type { Driver } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { dataStore } from '@/lib/data';
 
 export default function NewDriverPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [driver, setDriver] = useState<Partial<Driver>>({
+  const [driver, setDriver] = useState<Omit<Driver, 'id'>>({
     name: '',
     phone: '',
     licenseNumber: '',
@@ -35,9 +36,7 @@ export default function NewDriverPage() {
   };
 
   const handleSave = () => {
-    // In a real app, you'd save this to a database.
-    // We'll use sessionStorage to pass the new driver to the list page.
-    sessionStorage.setItem('newDriver', JSON.stringify(driver));
+    dataStore.addDriver(driver);
     toast({
       title: 'Driver Created',
       description: `Driver ${driver.name} has been added.`,
