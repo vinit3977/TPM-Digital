@@ -1,3 +1,5 @@
+import { Timestamp } from "firebase/firestore";
+
 export type ConsignmentNote = {
   id: string;
   noteNumber: string;
@@ -23,13 +25,14 @@ export type ConsignmentNote = {
 };
 
 export type Driver = {
-    id: string;
+    id?: string;
     name: string;
     phone: string;
     licenseNumber: string;
     vehicleNumber: string;
     aadharNumber: string;
     photoUrl?: string;
+    createdAt?: Timestamp;
 }
 
 export type DriverAccount = {

@@ -5,6 +5,7 @@ import AppSidebar from '@/components/AppSidebar';
 import AppHeader from '@/components/AppHeader';
 import { Toaster } from '@/components/ui/toaster';
 import { SearchProvider } from '@/hooks/use-search';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
   title: 'TPM Digital',
@@ -27,17 +28,19 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased h-full">
-        <SearchProvider>
-          <SidebarProvider>
-            <Sidebar>
-              <AppSidebar />
-            </Sidebar>
-            <SidebarInset>
-              <AppHeader />
-              <main className="p-4 lg:p-6">{children}</main>
-            </SidebarInset>
-          </SidebarProvider>
-        </SearchProvider>
+        <FirebaseClientProvider>
+          <SearchProvider>
+            <SidebarProvider>
+              <Sidebar>
+                <AppSidebar />
+              </Sidebar>
+              <SidebarInset>
+                <AppHeader />
+                <main className="p-4 lg:p-6">{children}</main>
+              </SidebarInset>
+            </SidebarProvider>
+          </SearchProvider>
+        </FirebaseClientProvider>
         <Toaster />
       </body>
     </html>

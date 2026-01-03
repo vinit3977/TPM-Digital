@@ -17,10 +17,12 @@ import React, { useState } from 'react';
 import type { Driver } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { dataStore } from '@/lib/data';
+import { useFirestore } from '@/firebase';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 
 export default function NewDriverPage() {
   const router = useRouter();
+  const db = useFirestore();
   const { toast } = useToast();
   const [driver, setDriver] = useState<Omit<Driver, 'id'>>({
     name: '',
@@ -29,19 +31,46 @@ export default function NewDriverPage() {
     vehicleNumber: '',
     aadharNumber: '',
   });
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setDriver((prev) => ({ ...prev, [id]: value }));
   };
 
-  const handleSave = () => {
-    dataStore.addDriver(driver);
-    toast({
-      title: 'Driver Created',
-      description: `Driver ${driver.name} has been added.`,
-    });
-    router.push('/drivers');
+  const handleSave = async () => {
+    if (!db) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Firestore is not initialized.',
+      });
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const driversCollection = collection(db, 'drivers');
+      await addDoc(driversCollection, {
+        ...driver,
+        createdAt: serverTimestamp(),
+      });
+
+      toast({
+        title: 'Driver Created',
+        description: `Driver ${driver.name} has been added.`,
+      });
+      router.push('/drivers');
+    } catch (error) {
+      console.error('Error adding driver:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Uh oh! Something went wrong.',
+        description: 'There was a problem with your request.',
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -62,6 +91,7 @@ export default function NewDriverPage() {
                 placeholder="e.g., Ramesh Kumar"
                 value={driver.name}
                 onChange={handleChange}
+                disabled={isSaving}
               />
             </div>
             <div className="space-y-2">
@@ -72,6 +102,7 @@ export default function NewDriverPage() {
                 placeholder="e.g., 9876543210"
                 value={driver.phone}
                 onChange={handleChange}
+                disabled={isSaving}
               />
             </div>
             <div className="space-y-2">
@@ -81,6 +112,7 @@ export default function NewDriverPage() {
                 placeholder="e.g., MH1420110012345"
                 value={driver.licenseNumber}
                 onChange={handleChange}
+                disabled={isSaving}
               />
             </div>
             <div className="space-y-2">
@@ -90,6 +122,7 @@ export default function NewDriverPage() {
                 placeholder="e.g., MH12AB1234"
                 value={driver.vehicleNumber}
                 onChange={handleChange}
+                disabled={isSaving}
               />
             </div>
             <div className="space-y-2">
@@ -99,6 +132,7 @@ export default function NewDriverPage() {
                 placeholder="e.g., 1234 5678 9012"
                 value={driver.aadharNumber}
                 onChange={handleChange}
+                disabled={isSaving}
               />
             </div>
             <div className="space-y-2">
@@ -107,7 +141,7 @@ export default function NewDriverPage() {
                 <label className="cursor-pointer">
                   <FileUp className="mr-2 h-4 w-4" />
                   Choose File
-                  <Input id="photo-upload" type="file" className="sr-only" />
+                  <Input id="photo-upload" type="file" className="sr-only" disabled={isSaving} />
                 </label>
               </Button>
             </div>
@@ -115,10 +149,11 @@ export default function NewDriverPage() {
         </CardContent>
         <CardFooter className="flex justify-end gap-2">
           <Link href="/drivers" passHref>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="outline" disabled={isSaving}>Cancel</Button>
           </Link>
-          <Button onClick={handleSave}>
-            <Save className="mr-2 h-4 w-4" /> Save Driver
+          <Button onClick={handleSave} disabled={isSaving}>
+            <Save className="mr-2 h-4 w-4" /> 
+            {isSaving ? 'Saving...' : 'Save Driver'}
           </Button>
         </CardFooter>
       </Card>
