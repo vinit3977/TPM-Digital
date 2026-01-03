@@ -21,9 +21,10 @@ export default function DriverProfilePage({
 }: {
   params: { id: string };
 }) {
+  const { id } = params;
   const { data: driver, loading } = useDoc<Driver>(
-    (db) => doc(db, 'drivers', params.id),
-    { dependencies: [params.id] }
+    (db) => doc(db, 'drivers', id),
+    { dependencies: [id] }
   );
 
   return (
