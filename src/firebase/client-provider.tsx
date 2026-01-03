@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, type ReactNode } from 'react';
 import { initializeFirebase } from './index';
 import { FirebaseProvider } from './provider';
 import type { FirebaseApp } from 'firebase/app';
@@ -17,7 +17,7 @@ type FirebaseInstances = {
 export function FirebaseClientProvider({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const [firebaseInstances, setFirebaseInstances] = useState<FirebaseInstances>({
     app: null,
@@ -28,8 +28,15 @@ export function FirebaseClientProvider({
   useEffect(() => {
     // Initialize Firebase only on the client side
     const instances = initializeFirebase();
-    setFirebaseInstances(instances);
+    if (instances.app) { // Check if initialization was successful
+      setFirebaseInstances(instances);
+    }
   }, []);
-  
+
+  // Don't render children until firebase is initialized
+  if (!firebaseInstances.app) {
+    return null; 
+  }
+
   return <FirebaseProvider value={firebaseInstances}>{children}</FirebaseProvider>;
 }
