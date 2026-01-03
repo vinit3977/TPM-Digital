@@ -26,7 +26,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DriverAccountingPage() {
   const { data: drivers, loading } = useCollection<Driver>(
-    (db) => query(collection(db, 'drivers'), orderBy('createdAt', 'desc'))
+    (db) => query(collection(db, 'drivers'), orderBy('createdAt', 'desc')),
+    { dependencies: [] } // Pass empty dependency array
   );
 
   return (

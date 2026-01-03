@@ -19,7 +19,6 @@ export function useDoc<T>(
   options: UseDocOptions = {}
 ) {
   const db = useFirestore();
-  const { dependencies = [] } = options;
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -27,8 +26,8 @@ export function useDoc<T>(
   const memoizedRef = useMemo(() => {
     if (!db) return null;
     return createRef(db);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [db, createRef, ...dependencies]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [db, ...(options.dependencies || [])]);
 
   useEffect(() => {
     if (!memoizedRef) {
