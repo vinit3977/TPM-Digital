@@ -27,7 +27,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function DriverAccountingPage() {
   const { data: drivers, loading } = useCollection<Driver>(
     (db) => query(collection(db, 'drivers'), orderBy('createdAt', 'desc')),
-    { dependencies: [] } // Pass empty dependency array
+    { dependencies: [] }
   );
 
   return (
@@ -90,24 +90,28 @@ export default function DriverAccountingPage() {
                   </TableCell>
                 </TableRow>
               ))}
-            {drivers?.map((account) => (
-              <TableRow key={account.id}>
-                <TableCell className="font-medium">{account.name}</TableCell>
-                <TableCell>{account.vehicleNumber}</TableCell>
+            {drivers?.map((driver) => (
+              <TableRow key={driver.id}>
+                <TableCell className="font-medium">
+                   <Link href={`/drivers/${driver.id}`} className="hover:underline text-primary">
+                    {driver.name}
+                  </Link>
+                </TableCell>
+                <TableCell>{driver.vehicleNumber}</TableCell>
                 <TableCell className="text-right">
-                  ₹{/* {account.totalFreight.toLocaleString('en-IN')} */}0
+                  ₹{/* {driver.totalFreight.toLocaleString('en-IN')} */}0
                 </TableCell>
                 <TableCell className="text-right">
-                  ₹{/* {account.advance.toLocaleString('en-IN')} */}0
+                  ₹{/* {driver.advance.toLocaleString('en-IN')} */}0
                 </TableCell>
                 <TableCell className="text-right">
                   -
                 </TableCell>
                 <TableCell className="text-right text-red-600 font-semibold">
-                  ₹{/* {account.balancePayable.toLocaleString('en-IN')} */}0
+                  ₹{/* {driver.balancePayable.toLocaleString('en-IN')} */}0
                 </TableCell>
                 <TableCell className="text-right text-green-600 font-semibold">
-                  ₹{/* {account.paidAmount.toLocaleString('en-IN')} */}0
+                  ₹{/* {driver.paidAmount.toLocaleString('en-IN')} */}0
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-col gap-1">
