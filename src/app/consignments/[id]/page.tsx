@@ -36,6 +36,7 @@ export default function EditConsignmentPage({
 }: {
   params: { id: string };
 }) {
+  const { id } = params;
   const router = useRouter();
   const db = useFirestore();
   const { toast } = useToast();
@@ -47,8 +48,8 @@ export default function EditConsignmentPage({
 
 
   const { data: initialConsignment, loading } = useDoc<ConsignmentNote>(
-    (db) => doc(db, 'consignments', params.id),
-    { dependencies: [params.id] }
+    (db) => doc(db, 'consignments', id),
+    { dependencies: [id] }
   );
 
   useEffect(() => {
@@ -78,7 +79,7 @@ export default function EditConsignmentPage({
   };
 
   const handleUploadPod = async () => {
-    if (!podFile || !db || !params.id) {
+    if (!podFile || !db || !id) {
         toast({
             variant: 'destructive',
             title: 'No file selected',
@@ -100,7 +101,7 @@ export default function EditConsignmentPage({
         
         const downloadUrl = result.url;
 
-        const consignmentRef = doc(db, 'consignments', params.id);
+        const consignmentRef = doc(db, 'consignments', id);
         await updateDoc(consignmentRef, { podUrl: downloadUrl });
 
         setConsignment(prev => prev ? { ...prev, podUrl: downloadUrl } : null);
@@ -124,7 +125,7 @@ export default function EditConsignmentPage({
 };
 
   const handleSave = async () => {
-    if (!db || !consignment || !params.id) {
+    if (!db || !consignment || !id) {
         toast({
             variant: 'destructive',
             title: 'Error',
@@ -135,7 +136,7 @@ export default function EditConsignmentPage({
 
     setIsSaving(true);
     try {
-        const consignmentRef = doc(db, 'consignments', params.id);
+        const consignmentRef = doc(db, 'consignments', id);
         const { id: docId, createdAt, ...updateData } = consignment;
         await updateDoc(consignmentRef, updateData);
 
@@ -321,5 +322,3 @@ export default function EditConsignmentPage({
     </div>
   );
 }
-
-    
