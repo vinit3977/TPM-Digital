@@ -1,5 +1,6 @@
 'use client';
 
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -29,21 +30,139 @@ import {
 } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Separator } from '@/components/ui/separator';
-import { recentConsignments } from '@/lib/data';
 import { Save } from 'lucide-react';
-import React from 'react';
-
-const unpaidConsignments = recentConsignments.filter(
-  (c) => c.status !== 'Cancelled'
-);
+import { useCollection, useFirestore } from '@/firebase';
+import type { ConsignmentNote, Invoice } from '@/lib/types';
+import { collection, query, where, writeBatch, serverTimestamp, addDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 export default function GenerateInvoicePage() {
-    const [selectedParty, setSelectedParty] = React.useState('');
+  const db = useFirestore();
+  const router = useRouter();
+  const { toast } = useToast();
+  const [isSaving, setIsSaving] = useState(false);
 
-    const partyConsignments = unpaidConsignments.filter(c => c.partyId === selectedParty);
+  // Invoice details
+  const [invoiceNumber, setInvoiceNumber] = useState('');
+  const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
 
-    const partyOptions = Array.from(new Set(unpaidConsignments.map(c => ({ id: c.partyId, name: c.consigneeName }))))
-        .filter((value, index, self) => self.findIndex(t => t.id === value.id) === index);
+  // Party selection
+  const [selectedPartyName, setSelectedPartyName] = useState<string | null>(null);
+  const [selectedConsignments, setSelectedConsignments] = useState<string[]>([]);
+
+  // Data fetching
+  const { data: allConsignments } = useCollection<ConsignmentNote>((db) => collection(db, 'consignments'));
+
+  const partyOptions = useMemo(() => {
+    if (!allConsignments) return [];
+    const parties = allConsignments.map(c => ({
+      name: c.consigneeName,
+      address: c.consigneeAddress,
+      gstin: c.consigneeGstin
+    }));
+    // Unique parties by name
+    return parties.filter((party, index, self) =>
+      index === self.findIndex((p) => p.name === party.name)
+    );
+  }, [allConsignments]);
+
+  const unpaidConsignments = useMemo(() => {
+    if (!selectedPartyName || !allConsignments) return [];
+    return allConsignments.filter(c =>
+      c.consigneeName === selectedPartyName &&
+      c.status === 'Delivered' &&
+      !c.invoiced
+    );
+  }, [selectedPartyName, allConsignments]);
+  
+  const calculateTotalAmount = (consignment: ConsignmentNote) => {
+    const freight = consignment.freightCharge || 0;
+    const other = consignment.otherCharges || 0;
+    const serviceTax = (freight + other) * 0.18; // Example tax
+    return freight + other + serviceTax;
+  };
+
+  const invoiceTotal = useMemo(() => {
+    return unpaidConsignments
+      .filter(c => selectedConsignments.includes(c.id!))
+      .reduce((total, c) => total + calculateTotalAmount(c), 0);
+  }, [selectedConsignments, unpaidConsignments]);
+
+  const handleSelectAll = (checked: boolean | 'indeterminate') => {
+    if (checked) {
+      setSelectedConsignments(unpaidConsignments.map(c => c.id!));
+    } else {
+      setSelectedConsignments([]);
+    }
+  };
+
+  const handleSelectRow = (id: string, checked: boolean) => {
+    if (checked) {
+      setSelectedConsignments(prev => [...prev, id]);
+    } else {
+      setSelectedConsignments(prev => prev.filter(cid => cid !== id));
+    }
+  };
+  
+  const handleGenerateInvoice = async () => {
+    if (!db || !selectedPartyName || selectedConsignments.length === 0 || !invoiceNumber || !invoiceDate) {
+        toast({
+            variant: 'destructive',
+            title: 'Missing Information',
+            description: 'Please select a party, at least one consignment, and provide an invoice number and date.'
+        });
+        return;
+    }
+    setIsSaving(true);
+    
+    try {
+        const partyDetails = partyOptions.find(p => p.name === selectedPartyName);
+        if (!partyDetails) throw new Error("Party details not found");
+
+        const batch = writeBatch(db);
+
+        // 1. Create new invoice document
+        const invoiceData: Omit<Invoice, 'id'> = {
+            invoiceNumber,
+            date: invoiceDate,
+            partyName: partyDetails.name,
+            partyAddress: partyDetails.address,
+            partyGstin: partyDetails.gstin,
+            totalAmount: invoiceTotal,
+            status: 'Unpaid',
+            consignmentIds: selectedConsignments,
+            createdAt: serverTimestamp(),
+        };
+        const invoiceRef = collection(db, 'invoices');
+        batch.set(addDoc(invoiceRef, invoiceData).path as any, invoiceData);
+
+
+        // 2. Update `invoiced` flag on all included consignments
+        selectedConsignments.forEach(id => {
+            const consignmentRef = doc(db, 'consignments', id);
+            batch.update(consignmentRef, { invoiced: true });
+        });
+
+        await batch.commit();
+
+        toast({
+            title: 'Invoice Generated',
+            description: `Invoice ${invoiceNumber} has been successfully created.`,
+        });
+        router.push('/invoices');
+
+    } catch (error) {
+        console.error("Error generating invoice:", error);
+        toast({
+            variant: 'destructive',
+            title: 'Uh oh! Something went wrong.',
+            description: 'Could not generate the invoice.',
+        });
+    } finally {
+        setIsSaving(false);
+    }
+  }
 
 
   return (
@@ -59,37 +178,43 @@ export default function GenerateInvoicePage() {
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="space-y-2 w-full sm:w-1/2">
               <Label htmlFor="party-select">Select Party</Label>
-              <Select onValueChange={setSelectedParty}>
+              <Select onValueChange={setSelectedPartyName} value={selectedPartyName || ''}>
                 <SelectTrigger id="party-select">
                   <SelectValue placeholder="Select a party" />
                 </SelectTrigger>
                 <SelectContent>
                     {partyOptions.map(party => (
-                        <SelectItem key={party.id} value={party.id}>{party.name}</SelectItem>
+                        <SelectItem key={party.name} value={party.name}>{party.name}</SelectItem>
                     ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2 w-full sm:w-1/4">
                 <Label htmlFor="invoice-date">Invoice Date</Label>
-                <Input id="invoice-date" type="date" />
+                <Input id="invoice-date" type="date" value={invoiceDate} onChange={e => setInvoiceDate(e.target.value)} />
             </div>
              <div className="space-y-2 w-full sm:w-1/4">
                 <Label htmlFor="invoice-number">Invoice #</Label>
-                <Input id="invoice-number" placeholder="e.g. INV-004" />
+                <Input id="invoice-number" placeholder="e.g. INV-004" value={invoiceNumber} onChange={e => setInvoiceNumber(e.target.value)} />
             </div>
           </div>
           
           <Separator />
 
-            {selectedParty && (
+            {selectedPartyName && (
                  <div className="space-y-4">
-                    <h3 className="text-lg font-semibold">Unpaid Consignments</h3>
+                    <h3 className="text-lg font-semibold">Unpaid Consignments (Status: Delivered)</h3>
                     <div className="rounded-md border">
                         <Table>
                         <TableHeader>
                             <TableRow>
-                            <TableHead className="w-[50px] text-center"><Checkbox /></TableHead>
+                            <TableHead className="w-[50px] text-center">
+                                <Checkbox 
+                                  onCheckedChange={handleSelectAll}
+                                  checked={selectedConsignments.length > 0 && selectedConsignments.length === unpaidConsignments.length}
+                                  aria-label="Select all rows"
+                                />
+                            </TableHead>
                             <TableHead>C.N. #</TableHead>
                             <TableHead>Date</TableHead>
                             <TableHead>Goods</TableHead>
@@ -97,27 +222,46 @@ export default function GenerateInvoicePage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {partyConsignments.map((consignment) => (
+                            {unpaidConsignments.map((consignment) => (
                                 <TableRow key={consignment.id}>
-                                <TableCell className="text-center"><Checkbox/></TableCell>
+                                <TableCell className="text-center">
+                                    <Checkbox 
+                                      onCheckedChange={(checked) => handleSelectRow(consignment.id!, !!checked)}
+                                      checked={selectedConsignments.includes(consignment.id!)}
+                                      aria-label={`Select row ${consignment.noteNumber}`}
+                                    />
+                                </TableCell>
                                 <TableCell className="font-medium">{consignment.noteNumber}</TableCell>
                                 <TableCell>{consignment.date}</TableCell>
                                 <TableCell>{consignment.goodsDescription}</TableCell>
-                                <TableCell className="text-right">₹{consignment.totalAmount.toLocaleString('en-IN')}</TableCell>
+                                <TableCell className="text-right">₹{calculateTotalAmount(consignment).toLocaleString('en-IN')}</TableCell>
                                 </TableRow>
                             ))}
+                             {unpaidConsignments.length === 0 && (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="text-center text-muted-foreground">
+                                        No delivered, un-invoiced consignments found for this party.
+                                    </TableCell>
+                                </TableRow>
+                            )}
                         </TableBody>
                         </Table>
+                    </div>
+                    <div className="flex justify-end pt-4">
+                        <div className="text-right">
+                            <p className="text-muted-foreground">Total Invoice Amount</p>
+                            <p className="text-2xl font-bold">₹{invoiceTotal.toLocaleString('en-IN')}</p>
+                        </div>
                     </div>
                  </div>
             )}
         </CardContent>
         <CardFooter className="flex justify-end gap-2">
           <Link href="/invoices" passHref>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="outline" disabled={isSaving}>Cancel</Button>
           </Link>
-          <Button disabled={!selectedParty}>
-            <Save className="mr-2 h-4 w-4" /> Generate & Save Invoice
+          <Button onClick={handleGenerateInvoice} disabled={!selectedPartyName || selectedConsignments.length === 0 || isSaving}>
+            <Save className="mr-2 h-4 w-4" /> {isSaving ? "Saving..." : "Generate & Save Invoice"}
           </Button>
         </CardFooter>
       </Card>

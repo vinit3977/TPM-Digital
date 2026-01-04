@@ -18,6 +18,7 @@ export type ConsignmentNote = {
   otherCharges: number;
   status: 'Pending' | 'In-Transit' | 'Delivered' | 'Cancelled';
   podUrl?: string;
+  invoiced?: boolean; // To track if the consignment is part of an invoice
   createdAt?: Timestamp;
 };
 
@@ -35,24 +36,15 @@ export type Driver = {
     paidAmount?: number;
 }
 
-export type DriverAccount = {
-  driverId: string;
-  driverName: string;
-  vehicleNumber: string;
-  totalFreight: number;
-  advance: number;
-  commission: number;
-  extraCharges: number;
-  balancePayable: number;
-  paidAmount: number;
-};
-
 export type Invoice = {
-  id: string;
+  id?: string;
   invoiceNumber: string;
   date: string;
   partyName: string;
+  partyAddress: string;
+  partyGstin: string;
   totalAmount: number;
   status: 'Paid' | 'Unpaid' | 'Overdue';
-  consignments: Pick<ConsignmentNote, 'noteNumber' | 'date'>[];
+  consignmentIds: string[];
+  createdAt?: Timestamp;
 };

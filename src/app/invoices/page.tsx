@@ -1,4 +1,5 @@
 'use client';
+import React from 'react';
 import {
   Card,
   CardContent,
@@ -17,30 +18,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import Link from 'next/link';
-
-const invoices = [
-  {
-    invoiceNumber: 'INV-001',
-    partyName: 'XYZ Fabricators',
-    date: '2024-07-21',
-    amount: 18290.00,
-    status: 'Paid',
-  },
-  {
-    invoiceNumber: 'INV-002',
-    partyName: 'City Medicals',
-    date: '2024-07-23',
-    amount: 27140.00,
-    status: 'Unpaid',
-  },
-  {
-    invoiceNumber: 'INV-003',
-    partyName: 'ABC Steel Corp',
-    date: '2024-07-23',
-    amount: 14160.00,
-    status: 'Paid',
-  },
-];
+import { useCollection } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import type { Invoice } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const getStatusBadgeVariant = (status: 'Paid' | 'Unpaid' | 'Overdue') => {
   switch (status) {
@@ -56,6 +37,11 @@ const getStatusBadgeVariant = (status: 'Paid' | 'Unpaid' | 'Overdue') => {
 };
 
 export default function InvoicesPage() {
+  const { data: invoices, loading } = useCollection<Invoice>(
+    (db) => query(collection(db, 'invoices'), orderBy('createdAt', 'desc')),
+    { dependencies: [] }
+  );
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -79,14 +65,19 @@ export default function InvoicesPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {invoices.map((invoice) => (
-              <TableRow key={invoice.invoiceNumber}>
+            {loading && Array.from({ length: 5 }).map((_, i) => (
+              <TableRow key={i}>
+                <TableCell colSpan={5}><Skeleton className="h-8 w-full" /></TableCell>
+              </TableRow>
+            ))}
+            {invoices?.map((invoice) => (
+              <TableRow key={invoice.id}>
                 <TableCell className="font-medium">
                   {invoice.invoiceNumber}
                 </TableCell>
                 <TableCell>{invoice.partyName}</TableCell>
                 <TableCell>{invoice.date}</TableCell>
-                <TableCell className="text-right">₹{invoice.amount.toLocaleString('en-IN')}</TableCell>
+                <TableCell className="text-right">₹{invoice.totalAmount.toLocaleString('en-IN')}</TableCell>
                 <TableCell className="text-center">
                   <Badge variant={getStatusBadgeVariant(invoice.status)}>
                     {invoice.status}

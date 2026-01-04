@@ -23,7 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import {
   Select,
@@ -131,6 +131,7 @@ export default function ConsignmentsPage() {
               <TableHead>Date</TableHead>
               <TableHead className="text-right">Amount</TableHead>
               <TableHead className="text-center">Status</TableHead>
+              <TableHead className="text-center">POD</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -138,7 +139,7 @@ export default function ConsignmentsPage() {
              {loading &&
               Array.from({ length: 5 }).map((_, i) => (
                 <TableRow key={i}>
-                  <TableCell colSpan={7}>
+                  <TableCell colSpan={8}>
                     <Skeleton className="h-8 w-full" />
                   </TableCell>
                 </TableRow>
@@ -159,6 +160,17 @@ export default function ConsignmentsPage() {
                     {consignment.status}
                   </Badge>
                 </TableCell>
+                <TableCell className="text-center">
+                    {consignment.podUrl ? (
+                        <Button variant="outline" size="sm" asChild>
+                            <a href={consignment.podUrl} target="_blank" rel="noopener noreferrer">
+                                View <ExternalLink className="ml-2 h-3 w-3" />
+                            </a>
+                        </Button>
+                    ) : (
+                        <Badge variant="secondary">N/A</Badge>
+                    )}
+                </TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -171,8 +183,15 @@ export default function ConsignmentsPage() {
                       <DropdownMenuItem onClick={() => router.push(`/consignments/${consignment.id}`)}>
                         View/Edit
                       </DropdownMenuItem>
-                      <DropdownMenuItem>Generate Invoice</DropdownMenuItem>
-                      <DropdownMenuItem>Upload POD</DropdownMenuItem>
+                       {consignment.podUrl ? (
+                         <DropdownMenuItem asChild>
+                           <a href={consignment.podUrl} target="_blank" rel="noopener noreferrer">View POD</a>
+                         </DropdownMenuItem>
+                       ) : (
+                         <DropdownMenuItem onClick={() => router.push(`/consignments/${consignment.id}`)}>
+                           Upload POD
+                         </DropdownMenuItem>
+                       )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>

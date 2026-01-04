@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { FileUp, Save } from 'lucide-react';
+import { FileUp, Save, UploadCloud, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import {
   Select,
@@ -21,12 +21,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { ConsignmentNote } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { useDoc, useFirestore } from '@/firebase';
+import { useDoc, useFirebaseApp, useFirestore } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function EditConsignmentPage({
@@ -37,9 +38,14 @@ export default function EditConsignmentPage({
   const { id } = params;
   const router = useRouter();
   const db = useFirestore();
+  const app = useFirebaseApp();
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [consignment, setConsignment] = useState<Partial<ConsignmentNote> | null>(null);
+  const [podFile, setPodFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
 
   const { data: initialConsignment, loading } = useDoc<ConsignmentNote>(
     (db) => doc(db, 'consignments', id),
@@ -65,6 +71,53 @@ export default function EditConsignmentPage({
     const { id, value } = e.target;
     setConsignment((prev) => (prev ? { ...prev, [id]: Number(value) } : null));
   };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setPodFile(e.target.files[0]);
+    }
+  };
+
+  const handleUploadPod = async () => {
+    if (!podFile || !db || !app || !id) {
+        toast({
+            variant: 'destructive',
+            title: 'No file selected',
+            description: 'Please choose a file to upload.',
+        });
+        return;
+    }
+
+    setIsUploading(true);
+    try {
+        const storage = getStorage(app);
+        const storageRef = ref(storage, `pods/${id}/${podFile.name}`);
+        
+        await uploadBytes(storageRef, podFile);
+        const downloadUrl = await getDownloadURL(storageRef);
+
+        const consignmentRef = doc(db, 'consignments', id);
+        await updateDoc(consignmentRef, { podUrl: downloadUrl });
+
+        setConsignment(prev => prev ? { ...prev, podUrl: downloadUrl } : null);
+        setPodFile(null);
+        if(fileInputRef.current) fileInputRef.current.value = "";
+
+        toast({
+            title: 'POD Uploaded',
+            description: 'The proof of delivery has been successfully uploaded.',
+        });
+    } catch (error) {
+        console.error("Error uploading POD:", error);
+        toast({
+            variant: 'destructive',
+            title: 'Upload Failed',
+            description: 'Could not upload the POD file.',
+        });
+    } finally {
+        setIsUploading(false);
+    }
+};
 
   const handleSave = async () => {
     if (!db || !consignment || !id) {
@@ -222,24 +275,41 @@ export default function EditConsignmentPage({
                     </SelectContent>
                 </Select>
               </div>
-               <div className="space-y-2">
-                <Label htmlFor="pod-upload">Upload POD</Label>
-                <Button variant="outline" asChild className="w-full" disabled={isSaving}>
-                  <label className="cursor-pointer">
-                    <FileUp className="mr-2 h-4 w-4" />
-                    Choose File
-                    <Input id="pod-upload" type="file" className="sr-only" />
-                  </label>
-                </Button>
-              </div>
             </div>
+          </div>
+          <Separator />
+           {/* Section: POD Upload */}
+           <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Proof of Delivery (POD)</h3>
+             {consignment.podUrl ? (
+                <div className="flex items-center gap-4">
+                    <p className="text-sm text-muted-foreground">POD already uploaded.</p>
+                    <Button variant="outline" size="sm" asChild>
+                        <a href={consignment.podUrl} target="_blank" rel="noopener noreferrer">
+                            View Uploaded POD
+                            <ExternalLink className="ml-2 h-4 w-4" />
+                        </a>
+                    </Button>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                    <div className="space-y-2">
+                        <Label htmlFor="pod-upload">Upload POD Document</Label>
+                        <Input id="pod-upload" type="file" onChange={handleFileChange} ref={fileInputRef} disabled={isUploading || isSaving}/>
+                    </div>
+                    <Button onClick={handleUploadPod} disabled={!podFile || isUploading || isSaving}>
+                        {isUploading ? 'Uploading...' : 'Upload File'}
+                        <UploadCloud className="ml-2 h-4 w-4" />
+                    </Button>
+                </div>
+             )}
           </div>
         </CardContent>
         <CardFooter className="flex justify-end gap-2">
           <Link href="/consignments" passHref>
-            <Button variant="outline" disabled={isSaving}>Cancel</Button>
+            <Button variant="outline" disabled={isSaving || isUploading}>Cancel</Button>
           </Link>
-          <Button onClick={handleSave} disabled={isSaving}>
+          <Button onClick={handleSave} disabled={isSaving || isUploading}>
             <Save className="mr-2 h-4 w-4" /> {isSaving ? 'Saving...' : 'Save Changes'}
           </Button>
         </CardFooter>

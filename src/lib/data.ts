@@ -1,10 +1,2 @@
-import type { ConsignmentNote, Driver, DriverAccount } from '@/lib/types';
-
-// This file now contains only initial or sample data.
-// The main application data is now fetched from and managed in Firebase Firestore.
-
-export const recentConsignments: ConsignmentNote[] = [];
-
-const initialDrivers: Driver[] = [];
-
-const initialDriverAccounts: DriverAccount[] = [];
+// This file is now empty as all data is managed in Firebase Firestore.
+// It can be removed in the future if no longer needed for other purposes.
