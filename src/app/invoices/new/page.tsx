@@ -53,7 +53,7 @@ export default function GenerateInvoicePage() {
 
   // Data fetching
   const { data: allConsignments } = useCollection<ConsignmentNote>((db) => 
-      query(collection(db, 'consignments'), where('invoiced', '!=', true), where('status', '==', 'Delivered'))
+      query(collection(db, 'consignments'), where('invoiced', '==', false), where('status', '==', 'Delivered'))
   );
 
   const partyOptions = useMemo(() => {

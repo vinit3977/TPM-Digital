@@ -50,6 +50,7 @@ export default function NewConsignmentPage() {
     freightCharge: 0,
     otherCharges: 0,
     status: 'Pending',
+    invoiced: false,
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
