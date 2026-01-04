@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -25,7 +26,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { ConsignmentNote } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { useDoc, useFirebaseApp, useFirestore } from '@/firebase';
+import { useDoc, useFirestore } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { uploadImage } from '@/lib/actions';
@@ -35,7 +36,6 @@ export default function EditConsignmentPage({
 }: {
   params: { id: string };
 }) {
-  const { id } = params;
   const router = useRouter();
   const db = useFirestore();
   const { toast } = useToast();
@@ -47,8 +47,8 @@ export default function EditConsignmentPage({
 
 
   const { data: initialConsignment, loading } = useDoc<ConsignmentNote>(
-    (db) => doc(db, 'consignments', id),
-    { dependencies: [id] }
+    (db) => doc(db, 'consignments', params.id),
+    { dependencies: [params.id] }
   );
 
   useEffect(() => {
@@ -78,7 +78,7 @@ export default function EditConsignmentPage({
   };
 
   const handleUploadPod = async () => {
-    if (!podFile || !db || !id) {
+    if (!podFile || !db || !params.id) {
         toast({
             variant: 'destructive',
             title: 'No file selected',
@@ -100,7 +100,7 @@ export default function EditConsignmentPage({
         
         const downloadUrl = result.url;
 
-        const consignmentRef = doc(db, 'consignments', id);
+        const consignmentRef = doc(db, 'consignments', params.id);
         await updateDoc(consignmentRef, { podUrl: downloadUrl });
 
         setConsignment(prev => prev ? { ...prev, podUrl: downloadUrl } : null);
@@ -124,7 +124,7 @@ export default function EditConsignmentPage({
 };
 
   const handleSave = async () => {
-    if (!db || !consignment || !id) {
+    if (!db || !consignment || !params.id) {
         toast({
             variant: 'destructive',
             title: 'Error',
@@ -135,7 +135,7 @@ export default function EditConsignmentPage({
 
     setIsSaving(true);
     try {
-        const consignmentRef = doc(db, 'consignments', id);
+        const consignmentRef = doc(db, 'consignments', params.id);
         const { id: docId, createdAt, ...updateData } = consignment;
         await updateDoc(consignmentRef, updateData);
 
@@ -321,3 +321,5 @@ export default function EditConsignmentPage({
     </div>
   );
 }
+
+    
