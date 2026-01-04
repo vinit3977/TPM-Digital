@@ -33,7 +33,7 @@ import { Separator } from '@/components/ui/separator';
 import { Save } from 'lucide-react';
 import { useCollection, useFirestore } from '@/firebase';
 import type { ConsignmentNote, Invoice } from '@/lib/types';
-import { collection, query, where, writeBatch, serverTimestamp, addDoc } from 'firebase/firestore';
+import { collection, query, where, writeBatch, serverTimestamp, addDoc, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 
@@ -52,7 +52,9 @@ export default function GenerateInvoicePage() {
   const [selectedConsignments, setSelectedConsignments] = useState<string[]>([]);
 
   // Data fetching
-  const { data: allConsignments } = useCollection<ConsignmentNote>((db) => collection(db, 'consignments'));
+  const { data: allConsignments } = useCollection<ConsignmentNote>((db) => 
+      query(collection(db, 'consignments'), where('invoiced', '!=', true), where('status', '==', 'Delivered'))
+  );
 
   const partyOptions = useMemo(() => {
     if (!allConsignments) return [];
@@ -69,11 +71,7 @@ export default function GenerateInvoicePage() {
 
   const unpaidConsignments = useMemo(() => {
     if (!selectedPartyName || !allConsignments) return [];
-    return allConsignments.filter(c =>
-      c.consigneeName === selectedPartyName &&
-      c.status === 'Delivered' &&
-      !c.invoiced
-    );
+    return allConsignments.filter(c => c.consigneeName === selectedPartyName);
   }, [selectedPartyName, allConsignments]);
   
   const calculateTotalAmount = (consignment: ConsignmentNote) => {
@@ -123,6 +121,8 @@ export default function GenerateInvoicePage() {
         const batch = writeBatch(db);
 
         // 1. Create new invoice document
+        const invoiceCollectionRef = collection(db, 'invoices');
+        const newInvoiceRef = doc(invoiceCollectionRef); // Create a new doc with a generated ID
         const invoiceData: Omit<Invoice, 'id'> = {
             invoiceNumber,
             date: invoiceDate,
@@ -134,9 +134,7 @@ export default function GenerateInvoicePage() {
             consignmentIds: selectedConsignments,
             createdAt: serverTimestamp(),
         };
-        const invoiceRef = collection(db, 'invoices');
-        batch.set(addDoc(invoiceRef, invoiceData).path as any, invoiceData);
-
+        batch.set(newInvoiceRef, invoiceData);
 
         // 2. Update `invoiced` flag on all included consignments
         selectedConsignments.forEach(id => {
@@ -211,7 +209,7 @@ export default function GenerateInvoicePage() {
                             <TableHead className="w-[50px] text-center">
                                 <Checkbox 
                                   onCheckedChange={handleSelectAll}
-                                  checked={selectedConsignments.length > 0 && selectedConsignments.length === unpaidConsignments.length}
+                                  checked={unpaidConsignments.length > 0 && selectedConsignments.length === unpaidConsignments.length}
                                   aria-label="Select all rows"
                                 />
                             </TableHead>

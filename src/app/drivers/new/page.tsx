@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore } from '@/firebase';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { uploadImage } from '@/lib/actions';
 
 export default function NewDriverPage() {
   const router = useRouter();
@@ -30,12 +31,21 @@ export default function NewDriverPage() {
     licenseNumber: '',
     vehicleNumber: '',
     aadharNumber: '',
+    photoUrl: '',
   });
   const [isSaving, setIsSaving] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setDriver((prev) => ({ ...prev, [id]: value }));
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setPhotoFile(e.target.files[0]);
+    }
   };
 
   const handleSave = async () => {
@@ -50,9 +60,23 @@ export default function NewDriverPage() {
 
     setIsSaving(true);
     try {
+      let photoUrl = driver.photoUrl || '';
+
+      if (photoFile) {
+        const formData = new FormData();
+        formData.append('file', photoFile);
+        const result = await uploadImage(formData);
+        if (result.url) {
+          photoUrl = result.url;
+        } else {
+          throw new Error(result.error || 'Photo upload failed');
+        }
+      }
+
       const driversCollection = collection(db, 'drivers');
       await addDoc(driversCollection, {
         ...driver,
+        photoUrl,
         createdAt: serverTimestamp(),
       });
 
@@ -61,12 +85,12 @@ export default function NewDriverPage() {
         description: `Driver ${driver.name} has been added.`,
       });
       router.push('/drivers');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error adding driver:', error);
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
-        description: 'There was a problem with your request.',
+        description: error.message || 'There was a problem with your request.',
       });
     } finally {
       setIsSaving(false);
@@ -137,13 +161,7 @@ export default function NewDriverPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="photo-upload">Upload Photograph</Label>
-              <Button variant="outline" asChild className="w-full">
-                <label className="cursor-pointer">
-                  <FileUp className="mr-2 h-4 w-4" />
-                  Choose File
-                  <Input id="photo-upload" type="file" className="sr-only" disabled={isSaving} />
-                </label>
-              </Button>
+              <Input id="photo-upload" type="file" className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20" onChange={handleFileChange} disabled={isSaving} />
             </div>
           </div>
         </CardContent>

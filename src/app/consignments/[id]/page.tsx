@@ -27,8 +27,8 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useDoc, useFirebaseApp, useFirestore } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Skeleton } from '@/components/ui/skeleton';
+import { uploadImage } from '@/lib/actions';
 
 export default function EditConsignmentPage({
   params,
@@ -38,7 +38,6 @@ export default function EditConsignmentPage({
   const { id } = params;
   const router = useRouter();
   const db = useFirestore();
-  const app = useFirebaseApp();
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [consignment, setConsignment] = useState<Partial<ConsignmentNote> | null>(null);
@@ -79,7 +78,7 @@ export default function EditConsignmentPage({
   };
 
   const handleUploadPod = async () => {
-    if (!podFile || !db || !app || !id) {
+    if (!podFile || !db || !id) {
         toast({
             variant: 'destructive',
             title: 'No file selected',
@@ -89,12 +88,17 @@ export default function EditConsignmentPage({
     }
 
     setIsUploading(true);
+    const formData = new FormData();
+    formData.append('file', podFile);
+
     try {
-        const storage = getStorage(app);
-        const storageRef = ref(storage, `pods/${id}/${podFile.name}`);
+        const result = await uploadImage(formData);
+
+        if (result.error || !result.url) {
+            throw new Error(result.error || "Upload failed");
+        }
         
-        await uploadBytes(storageRef, podFile);
-        const downloadUrl = await getDownloadURL(storageRef);
+        const downloadUrl = result.url;
 
         const consignmentRef = doc(db, 'consignments', id);
         await updateDoc(consignmentRef, { podUrl: downloadUrl });
@@ -317,5 +321,3 @@ export default function EditConsignmentPage({
     </div>
   );
 }
-
-    
