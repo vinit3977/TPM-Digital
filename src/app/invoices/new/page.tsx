@@ -33,7 +33,7 @@ import { Separator } from '@/components/ui/separator';
 import { Save } from 'lucide-react';
 import { useCollection, useFirestore } from '@/firebase';
 import type { ConsignmentNote, Invoice } from '@/lib/types';
-import { collection, query, where, writeBatch, serverTimestamp, addDoc, doc } from 'firebase/firestore';
+import { collection, query, where, writeBatch, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 
@@ -132,7 +132,7 @@ export default function GenerateInvoicePage() {
             totalAmount: invoiceTotal,
             status: 'Unpaid',
             consignmentIds: selectedConsignments,
-            createdAt: serverTimestamp(),
+            createdAt: new Date(),
         };
         batch.set(newInvoiceRef, invoiceData);
 
