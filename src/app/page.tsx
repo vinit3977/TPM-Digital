@@ -22,8 +22,11 @@ import {
   Truck,
   Users,
 } from 'lucide-react';
-import { recentConsignments } from '@/lib/data';
 import { useSearch } from '@/hooks/use-search';
+import { useCollection } from '@/firebase';
+import { collection, limit, orderBy, query } from 'firebase/firestore';
+import type { ConsignmentNote } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const stats = [
   {
@@ -57,7 +60,7 @@ const stats = [
 ];
 
 const getStatusBadgeVariant = (
-  status: 'Delivered' | 'In-Transit' | 'Pending'
+  status: 'Delivered' | 'In-Transit' | 'Pending' | 'Cancelled'
 ) => {
   switch (status) {
     case 'Delivered':
@@ -73,8 +76,12 @@ const getStatusBadgeVariant = (
 
 export default function Dashboard() {
   const { searchTerm } = useSearch();
+  const { data: recentConsignments, loading } = useCollection<ConsignmentNote>(
+      (db) => query(collection(db, 'consignments'), orderBy('createdAt', 'desc'), limit(10)),
+      { dependencies: [] }
+  );
 
-  const filteredConsignments = recentConsignments.filter(
+  const filteredConsignments = recentConsignments?.filter(
     (consignment) =>
       consignment.consigneeName
         .toLowerCase()
@@ -87,6 +94,13 @@ export default function Dashboard() {
         .includes(searchTerm.toLowerCase()) ||
       consignment.noteNumber.toLowerCase().includes(searchTerm.toLowerCase())
   );
+  
+  const calculateTotalAmount = (consignment: ConsignmentNote) => {
+    const freight = consignment.freightCharge || 0;
+    const other = consignment.otherCharges || 0;
+    const serviceTax = (freight + other) * 0.18; // Example tax
+    return freight + other + serviceTax;
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -138,7 +152,12 @@ export default function Dashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredConsignments.map((consignment) => (
+              {loading && Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                    <TableCell colSpan={6}><Skeleton className="h-8 w-full" /></TableCell>
+                </TableRow>
+              ))}
+              {filteredConsignments?.map((consignment) => (
                 <TableRow key={consignment.id}>
                   <TableCell className="font-medium">
                     {consignment.noteNumber}
@@ -147,7 +166,7 @@ export default function Dashboard() {
                   <TableCell>{consignment.vehicleNumber}</TableCell>
                   <TableCell>{consignment.date}</TableCell>
                   <TableCell className="text-right">
-                    ₹{consignment.totalAmount.toLocaleString('en-IN')}
+                    ₹{calculateTotalAmount(consignment).toLocaleString('en-IN')}
                   </TableCell>
                   <TableCell className="text-center">
                     <Badge variant={getStatusBadgeVariant(consignment.status)}>

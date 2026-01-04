@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase/firestore";
 
 export type ConsignmentNote = {
-  id: string;
+  id?: string;
   noteNumber: string;
   date: string;
   vehicleNumber: string;
@@ -16,12 +16,9 @@ export type ConsignmentNote = {
   weight: number;
   freightCharge: number;
   otherCharges: number;
-  serviceTax: number;
-  totalAmount: number;
   status: 'Pending' | 'In-Transit' | 'Delivered' | 'Cancelled';
   podUrl?: string;
-  driverId: string;
-  partyId: string;
+  createdAt?: Timestamp;
 };
 
 export type Driver = {
@@ -33,6 +30,9 @@ export type Driver = {
     aadharNumber: string;
     photoUrl?: string;
     createdAt?: Timestamp;
+    totalFreight?: number;
+    advance?: number;
+    paidAmount?: number;
 }
 
 export type DriverAccount = {
@@ -54,5 +54,5 @@ export type Invoice = {
   partyName: string;
   totalAmount: number;
   status: 'Paid' | 'Unpaid' | 'Overdue';
-  consignments: Pick<ConsignmentNote, 'noteNumber' | 'date' | 'totalAmount'>[];
+  consignments: Pick<ConsignmentNote, 'noteNumber' | 'date'>[];
 };

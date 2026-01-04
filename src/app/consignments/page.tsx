@@ -24,7 +24,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
-import { recentConsignments } from '@/lib/data';
 import Link from 'next/link';
 import {
   Select,
@@ -34,6 +33,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { ConsignmentNote } from '@/lib/types';
+import { useCollection } from '@/firebase';
+import { collection, query, orderBy, where, Query } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useRouter } from 'next/navigation';
 
 const getStatusBadgeVariant = (
   status: 'Delivered' | 'In-Transit' | 'Pending' | 'Cancelled'
@@ -51,22 +54,38 @@ const getStatusBadgeVariant = (
 };
 
 export default function ConsignmentsPage() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState('all');
 
-  const filteredConsignments = recentConsignments.filter((consignment) => {
+  const { data: consignments, loading } = useCollection<ConsignmentNote>(
+    (db) => {
+        let q: Query = query(collection(db, 'consignments'), orderBy('createdAt', 'desc'));
+        if (statusFilter !== 'all') {
+            q = query(q, where('status', '==', statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)));
+        }
+        return q;
+    },
+    { dependencies: [statusFilter] }
+  );
+  
+  const filteredConsignments = consignments?.filter((consignment) => {
     const term = searchTerm.toLowerCase();
-    const matchesTerm =
+    if (!term) return true;
+    return (
       consignment.noteNumber.toLowerCase().includes(term) ||
       consignment.consignorName.toLowerCase().includes(term) ||
       consignment.consigneeName.toLowerCase().includes(term) ||
-      consignment.vehicleNumber.toLowerCase().includes(term);
-
-    const matchesStatus =
-      statusFilter === 'all' || consignment.status.toLowerCase() === statusFilter;
-
-    return matchesTerm && matchesStatus;
+      consignment.vehicleNumber.toLowerCase().includes(term)
+    );
   });
+
+  const calculateTotalAmount = (consignment: ConsignmentNote) => {
+    const freight = consignment.freightCharge || 0;
+    const other = consignment.otherCharges || 0;
+    const serviceTax = (freight + other) * 0.18; // Example tax
+    return freight + other + serviceTax;
+  }
 
   return (
     <Card>
@@ -116,7 +135,15 @@ export default function ConsignmentsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredConsignments.map((consignment) => (
+             {loading &&
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell colSpan={7}>
+                    <Skeleton className="h-8 w-full" />
+                  </TableCell>
+                </TableRow>
+              ))}
+            {filteredConsignments?.map((consignment) => (
               <TableRow key={consignment.id}>
                 <TableCell className="font-medium">
                   {consignment.noteNumber}
@@ -125,7 +152,7 @@ export default function ConsignmentsPage() {
                 <TableCell>{consignment.consigneeName}</TableCell>
                 <TableCell>{consignment.date}</TableCell>
                 <TableCell className="text-right">
-                  ₹{consignment.totalAmount.toLocaleString('en-IN')}
+                  ₹{calculateTotalAmount(consignment).toLocaleString('en-IN')}
                 </TableCell>
                 <TableCell className="text-center">
                   <Badge variant={getStatusBadgeVariant(consignment.status)}>
@@ -141,7 +168,9 @@ export default function ConsignmentsPage() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem>View/Edit</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => router.push(`/consignments/${consignment.id}`)}>
+                        View/Edit
+                      </DropdownMenuItem>
                       <DropdownMenuItem>Generate Invoice</DropdownMenuItem>
                       <DropdownMenuItem>Upload POD</DropdownMenuItem>
                     </DropdownMenuContent>
