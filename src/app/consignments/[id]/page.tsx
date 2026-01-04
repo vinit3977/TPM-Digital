@@ -134,15 +134,15 @@ export default function EditConsignmentPage({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="noteNumber">C.N. Number</Label>
-                <Input id="noteNumber" placeholder="e.g., TPM-00127" value={consignment.noteNumber} onChange={handleChange} disabled={isSaving} />
+                <Input id="noteNumber" placeholder="e.g., TPM-00127" value={consignment.noteNumber || ''} onChange={handleChange} disabled={isSaving} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="date">Date</Label>
-                <Input id="date" type="date" value={consignment.date} onChange={handleChange} disabled={isSaving} />
+                <Input id="date" type="date" value={consignment.date || ''} onChange={handleChange} disabled={isSaving} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="vehicleNumber">Vehicle Number</Label>
-                <Input id="vehicleNumber" placeholder="e.g., MH12AB1234" value={consignment.vehicleNumber} onChange={handleChange} disabled={isSaving} />
+                <Input id="vehicleNumber" placeholder="e.g., MH12AB1234" value={consignment.vehicleNumber || ''} onChange={handleChange} disabled={isSaving} />
               </div>
             </div>
           </div>
@@ -155,29 +155,30 @@ export default function EditConsignmentPage({
                 <h4 className="font-medium">Consignor (From)</h4>
                 <div className="space-y-2">
                   <Label htmlFor="consignorName">Name</Label>
-                  <Input id="consignorName" placeholder="Consignor Name" value={consignment.consignorName} onChange={handleChange} disabled={isSaving}/>
+                  <Input id="consignorName" placeholder="Consignor Name" value={consignment.consignorName || ''} onChange={handleChange} disabled={isSaving}/>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="consignorAddress">Address</Label>
-                  <Input id="consignorAddress" placeholder="Address" value={consignment.consignorAddress} onChange={handleChange} disabled={isSaving}/>
+                  <Input id="consignorAddress" placeholder="Address" value={consignment.consignorAddress || ''} onChange={handleChange} disabled={isSaving}/>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="consignorGstin">GSTIN</Label>
-                  <Input id="consignorGstin" placeholder="GSTIN" value={consignment.consignorGstin} onChange={handleChange} disabled={isSaving}/>
+                  <Input id="consignorGstin" placeholder="GSTIN" value={consignment.consignorGstin || ''} onChange={handleChange} disabled={isSaving}/>
                 </div>
               </div>
               <div className="space-y-4 rounded-lg border p-4">
                 <h4 className="font-medium">Consignee (To)</h4>
                 <div className="space-y-2">
                   <Label htmlFor="consigneeName">Name</Label>
-                  <Input id="consigneeName" placeholder="Consignee Name" value={consignment.consigneeName} onChange={handleChange} disabled={isSaving}/>
+                  <Input id="consigneeName" placeholder="Consignee Name" value={consignment.consigneeName || ''} onChange={handleChange} disabled={isSaving}/>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="consigneeAddress">Address</Label>
-                  <Input id="consigneeAddress" placeholder="Address" value={consignment.consigneeAddress} onChange={handleChange} disabled={isSaving}/>
+                  <Input id="consigneeAddress" placeholder="Address" value={consignment.consigneeAddress || ''} onChange={handleChange} disabled={isSaving}/>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="consigneeGstin">GSTIN</Label>                  <Input id="consigneeGstin" placeholder="GSTIN" value={consignment.consigneeGstin} onChange={handleChange} disabled={isSaving}/>
+                  <Label htmlFor="consigneeGstin">GSTIN</Label>
+                  <Input id="consigneeGstin" placeholder="GSTIN" value={consignment.consigneeGstin || ''} onChange={handleChange} disabled={isSaving}/>
                 </div>
               </div>
             </div>
@@ -185,27 +186,27 @@ export default function EditConsignmentPage({
           <Separator />
           {/* Section: Goods Details */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Goods & Charges</h3>
+            <h3 className="text-lg font-semibold">Goods &amp; Charges</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="goodsDescription">Goods Description</Label>
-                <Input id="goodsDescription" placeholder="e.g., Steel Beams" value={consignment.goodsDescription} onChange={handleChange} disabled={isSaving}/>
+                <Input id="goodsDescription" placeholder="e.g., Steel Beams" value={consignment.goodsDescription || ''} onChange={handleChange} disabled={isSaving}/>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="quantity">Quantity</Label>
-                <Input id="quantity" type="number" placeholder="e.g., 10" value={consignment.quantity} onChange={handleNumberChange} disabled={isSaving}/>
+                <Input id="quantity" type="number" placeholder="e.g., 10" value={consignment.quantity || 0} onChange={handleNumberChange} disabled={isSaving}/>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="weight">Weight (kg)</Label>
-                <Input id="weight" type="number" placeholder="e.g., 5000" value={consignment.weight} onChange={handleNumberChange} disabled={isSaving}/>
+                <Input id="weight" type="number" placeholder="e.g., 5000" value={consignment.weight || 0} onChange={handleNumberChange} disabled={isSaving}/>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="freightCharge">Freight Charge</Label>
-                <Input id="freightCharge" type="number" placeholder="₹" value={consignment.freightCharge} onChange={handleNumberChange} disabled={isSaving}/>
+                <Input id="freightCharge" type="number" placeholder="₹" value={consignment.freightCharge || 0} onChange={handleNumberChange} disabled={isSaving}/>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="otherCharges">Other Charges</Label>
-                <Input id="otherCharges" type="number" placeholder="₹" value={consignment.otherCharges} onChange={handleNumberChange} disabled={isSaving}/>
+                <Input id="otherCharges" type="number" placeholder="₹" value={consignment.otherCharges || 0} onChange={handleNumberChange} disabled={isSaving}/>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="status">Status</Label>
